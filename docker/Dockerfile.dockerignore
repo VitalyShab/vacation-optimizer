@@ -1,0 +1,10 @@
+target/
+.git/
+.gitignore
+.gitattributes
+.idea/
+*.iml
+.DS_Store
+vacationplanner.db
+CLAUDE.md
+HELP.md
