@@ -35,8 +35,8 @@ public class OptimizationController {
         return ResponseEntity.ok(suggestions);
     }
 
-    @GetMapping("/next-bridge")
-    public ResponseEntity<BridgeSuggestion> nextBridge(@RequestParam @NotBlank String country) {
+    @PostMapping("/next-bridge")
+    public ResponseEntity<BridgeSuggestion> nextBridge(@RequestBody @NotBlank String country) {
         return ResponseEntity.ok(bridgeService.findNextBridge(country));
     }
 }

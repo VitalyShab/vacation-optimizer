@@ -6,7 +6,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -34,7 +33,7 @@ public class OptimizationService {
     private Set<LocalDate> resolveWeekdayHolidays(String countryCode, int year) {
         return holidayProvider.fetchAndSaveIfAbsent(countryCode, year).stream()
                 .map(Holiday::getDate)
-                .filter(this::isWeekday)
+                .filter(CalendarUtils::isWeekday)
                 .collect(Collectors.toUnmodifiableSet());
     }
 
@@ -45,7 +44,7 @@ public class OptimizationService {
             boolean windowContainsHoliday = false;
             for (int j = i; j < allDates.size(); j++) {
                 LocalDate day = allDates.get(j);
-                if (isWorkingDay(day, holidays)) ptoUsed++;
+                if (CalendarUtils.isWorkingDay(day, holidays)) ptoUsed++;
                 if (holidays.contains(day)) windowContainsHoliday = true;
                 if (ptoUsed > ptoBudget) break;
                 if (ptoUsed > 0 && windowContainsHoliday) {
@@ -81,14 +80,5 @@ public class OptimizationService {
 
     private boolean overlaps(VacationSuggestion a, VacationSuggestion b) {
         return !a.startDate().isAfter(b.endDate()) && !a.endDate().isBefore(b.startDate());
-    }
-
-    private boolean isWorkingDay(LocalDate date, Set<LocalDate> holidays) {
-        return isWeekday(date) && !holidays.contains(date);
-    }
-
-    private boolean isWeekday(LocalDate date) {
-        DayOfWeek dow = date.getDayOfWeek();
-        return dow != DayOfWeek.SATURDAY && dow != DayOfWeek.SUNDAY;
     }
 }

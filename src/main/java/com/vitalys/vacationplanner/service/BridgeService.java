@@ -34,7 +34,7 @@ public class BridgeService {
 
         return holidayMap.entrySet().stream()
                 .filter(e -> e.getKey().isAfter(today))
-                .filter(e -> isWeekday(e.getKey()))
+                .filter(e -> CalendarUtils.isWeekday(e.getKey()))
                 .sorted(Map.Entry.comparingByKey())
                 .map(e -> bestBridgeForHoliday(e.getKey(), e.getValue(), holidayDates, today))
                 .filter(b -> !b.startDate().isBefore(today))
@@ -45,11 +45,11 @@ public class BridgeService {
 
     private BridgeSuggestion bestBridgeForHoliday(LocalDate holiday, String name, Set<LocalDate> allHolidays, LocalDate today) {
         LocalDate prevSat = precedingSaturday(holiday);
-        int ptoBefore = countPtoDays(prevSat.plusDays(2), holiday, allHolidays);
+        int ptoBefore = CalendarUtils.countWorkingDays(prevSat.plusDays(2), holiday, allHolidays);
         int totalBefore = (int) (holiday.toEpochDay() - prevSat.toEpochDay() + 1);
 
         LocalDate nextSun = followingSunday(holiday);
-        int ptoAfter = countPtoDays(holiday.plusDays(1), nextSun.plusDays(1), allHolidays);
+        int ptoAfter = CalendarUtils.countWorkingDays(holiday.plusDays(1), nextSun.plusDays(1), allHolidays);
         int totalAfter = (int) (nextSun.toEpochDay() - holiday.toEpochDay() + 1);
 
         boolean beforeViable = !prevSat.isBefore(today);
@@ -62,33 +62,18 @@ public class BridgeService {
     }
 
     private LocalDate precedingSaturday(LocalDate date) {
-        LocalDate d = date.minusDays(1);
-        while (d.getDayOfWeek() != DayOfWeek.SATURDAY) {
-            d = d.minusDays(1);
+        LocalDate prevSaturday = date.minusDays(1);
+        while (prevSaturday.getDayOfWeek() != DayOfWeek.SATURDAY) {
+            prevSaturday = prevSaturday.minusDays(1);
         }
-        return d;
+        return prevSaturday;
     }
 
     private LocalDate followingSunday(LocalDate date) {
-        LocalDate d = date.plusDays(1);
-        while (d.getDayOfWeek() != DayOfWeek.SUNDAY) {
-            d = d.plusDays(1);
+        LocalDate nextSunday = date.plusDays(1);
+        while (nextSunday.getDayOfWeek() != DayOfWeek.SUNDAY) {
+            nextSunday = nextSunday.plusDays(1);
         }
-        return d;
-    }
-
-    private int countPtoDays(LocalDate from, LocalDate toExclusive, Set<LocalDate> holidays) {
-        int count = 0;
-        LocalDate d = from;
-        while (d.isBefore(toExclusive)) {
-            if (isWeekday(d) && !holidays.contains(d)) count++;
-            d = d.plusDays(1);
-        }
-        return count;
-    }
-
-    private boolean isWeekday(LocalDate date) {
-        DayOfWeek dow = date.getDayOfWeek();
-        return dow != DayOfWeek.SATURDAY && dow != DayOfWeek.SUNDAY;
+        return nextSunday;
     }
 }
